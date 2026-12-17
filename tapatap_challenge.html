@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>टपाटप चॅलेंज</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(145deg,#101a3a,#42206b);color:#fff;min-height:100vh;display:grid;place-items:center;padding:16px}
+  .game{width:min(100%,520px);background:#ffffff12;border:1px solid #ffffff30;border-radius:24px;padding:22px;box-shadow:0 18px 50px #0005;text-align:center}
+  h1{margin:0 0 6px;font-size:clamp(28px,7vw,40px)}
+  .sub{color:#d9d4f5;margin:0 0 18px}
+  .stats{display:flex;justify-content:space-between;gap:10px;margin:16px 0}
+  .stat{flex:1;background:#090f2d88;padding:12px;border-radius:14px}
+  .stat b{display:block;font-size:25px}
+  #arena{height:330px;position:relative;background:linear-gradient(135deg,#dff7ff,#b9c8ff);border-radius:18px;overflow:hidden;touch-action:manipulation}
+  #target{position:absolute;display:none;width:66px;height:66px;border:0;border-radius:50%;font-size:35px;background:#ffcf40;box-shadow:0 5px 0 #cc8d00,0 8px 18px #26335a66;cursor:pointer;transform:translate(-50%,-50%)}
+  #target:active{transform:translate(-50%,-45%) scale(.94)}
+  #message{position:absolute;inset:0;display:grid;place-items:center;color:#26335a;font-weight:700;font-size:20px;padding:20px}
+  button.main{border:0;border-radius:14px;padding:13px 24px;font-size:18px;font-weight:800;background:#8df0bd;color:#10233b;cursor:pointer;margin-top:16px}
+  button.main:active{transform:scale(.97)}
+  .hint{font-size:13px;color:#d9d4f5;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main class="game">
+  <h1>🎯 टपाटप चॅलेंज</h1>
+  <p class="sub">३० सेकंदात जास्तीत जास्त तारे पकड!</p>
+  <section class="stats">
+    <div class="stat">स्कोअर<b id="score">0</b></div>
+    <div class="stat">वेळ<b id="time">30</b></div>
+    <div class="stat">बेस्ट<b id="best">0</b></div>
+  </section>
+  <div id="arena">
+    <div id="message">खेळ सुरू कर आणि चमकणाऱ्या ⭐ वर टॅप कर!</div>
+    <button id="target" aria-label="तारा पकड">⭐</button>
+  </div>
+  <button class="main" id="start">खेळ सुरू कर 🚀</button>
+  <p class="hint">टीप: प्रत्येक ताऱ्यावर टॅप केल्यावर तो जागा बदलेल. तयार आहेस?</p>
+</main>
+<script>
+const arena=document.getElementById('arena'), target=document.getElementById('target');
+const scoreEl=document.getElementById('score'), timeEl=document.getElementById('time');
+const bestEl=document.getElementById('best'), message=document.getElementById('message');
+const startBtn=document.getElementById('start');
+let score=0,time=30,timer=null,playing=false;
+let best=Number(localStorage.getItem('tapChallengeBest')||0);
+bestEl.textContent=best;
+function moveTarget(){
+  const pad=38, x=pad+Math.random()*(arena.clientWidth-pad*2);
+  const y=pad+Math.random()*(arena.clientHeight-pad*2);
+  target.style.left=x+'px'; target.style.top=y+'px';
+}
+function endGame(){
+  playing=false; clearInterval(timer); target.style.display='none';
+  message.style.display='grid';
+  message.innerHTML=`वेळ संपली! 🎉<br>तुझा स्कोअर: ${score}`;
+  startBtn.textContent='पुन्हा खेळ 🔁';
+  if(score>best){best=score;localStorage.setItem('tapChallengeBest',best);bestEl.textContent=best;}
+}
+startBtn.addEventListener('click',()=>{
+  clearInterval(timer); score=0;time=30;playing=true;
+  scoreEl.textContent=score;timeEl.textContent=time;
+  message.style.display='none';target.style.display='block';
+  startBtn.textContent='खेळ सुरू आहे…';moveTarget();
+  timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)endGame();},1000);
+});
+target.addEventListener('click',()=>{
+  if(!playing)return;
+  score++;scoreEl.textContent=score;
+  target.textContent=['⭐','💎','🌟','🪙'][Math.floor(Math.random()*4)];
+  moveTarget();
+});
+window.addEventListener('resize',()=>{if(playing)moveTarget();});
+</script>
+</body>
+</html>
